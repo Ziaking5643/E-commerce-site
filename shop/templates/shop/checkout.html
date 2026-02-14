@@ -1,0 +1,139 @@
+{% extends 'shop/base.html' %}
+{% csrf_token %}
+
+{% block title %}Checkout - E-Commerce Store{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <!-- Order Summary -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">📋 Order Summary</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group" id="cart-items">
+                    <li class="list-group-item text-muted">Your cart is empty</li>
+                </ul>
+                <div class="alert alert-info mt-3 mb-0">
+                    <h6>Total Amount:</h6>
+                    <h4 class="mb-0" id="total-amount">Rs. 0.00</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Checkout Form -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">✓ Shipping Details</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="checkout-form">
+                    {% csrf_token %}
+                    <input type="hidden" id="items-input" name="items">
+                    <input type="hidden" id="total-input" name="total">
+
+                    <!-- Name -->
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+
+                    <!-- Address -->
+                    <div class="form-group">
+                        <label for="address">Address *</label>
+                        <input type="text" class="form-control" id="address" name="address" required>
+                    </div>
+
+                    <!-- City -->
+                    <div class="form-group">
+                        <label for="city">City *</label>
+                        <input type="text" class="form-control" id="city" name="city" required>
+                    </div>
+
+                    <!-- State -->
+                    <div class="form-group">
+                        <label for="state">State *</label>
+                        <input type="text" class="form-control" id="state" name="state" required>
+                    </div>
+
+                    <!-- Zip Code -->
+                    <div class="form-group">
+                        <label for="zipcode">Zip Code *</label>
+                        <input type="text" class="form-control" id="zipcode" name="zipcode" required>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-success btn-block btn-lg" id="place-order">
+                        Place Order
+                    </button>
+                    <a href="{% url 'shop:index' %}" class="btn btn-secondary btn-block mt-2">
+                        Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Load cart and display on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        displayCheckoutCart();
+    });
+
+    function displayCheckoutCart() {
+        const cart = JSON.parse(localStorage.getItem('cart')) || {};
+        const cartItems = document.getElementById('cart-items');
+        const totalAmount = document.getElementById('total-amount');
+        const itemsInput = document.getElementById('items-input');
+        const totalInput = document.getElementById('total-input');
+
+        if (Object.keys(cart).length === 0) {
+            cartItems.innerHTML = '<li class="list-group-item text-muted">Your cart is empty</li>';
+            totalAmount.textContent = 'Rs. 0.00';
+            return;
+        }
+
+        let cartHTML = '';
+        let total = 0;
+
+        for (const itemId in cart) {
+            const [quantity, name, price] = cart[itemId];
+            const itemTotal = price;
+            total += itemTotal;
+
+            cartHTML += `
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>${quantity}x</strong> ${name}
+                    </div>
+                    <span class="badge badge-warning badge-pill">Rs. ${itemTotal.toFixed(2)}</span>
+                </li>
+            `;
+        }
+
+        cartItems.innerHTML = cartHTML;
+        totalAmount.textContent = 'Rs. ' + total.toFixed(2);
+        itemsInput.value = JSON.stringify(cart);
+        totalInput.value = total.toFixed(2);
+    }
+
+    // Handle form submission
+    document.getElementById('checkout-form').addEventListener('submit', function(e) {
+        const cart = JSON.parse(localStorage.getItem('cart')) || {};
+        if (Object.keys(cart).length === 0) {
+            e.preventDefault();
+            alert('Your cart is empty!');
+        }
+    });
+</script>
+{% endblock %}
